@@ -1,4 +1,4 @@
-set-option global tabstop 4
+set-option global tabstop 3
 set-option global indentwidth 0
 
 set-option global scrolloff 3,6
@@ -7,15 +7,33 @@ add-highlighter global/ wrap -word -marker "⌙"
 add-highlighter global/ show-whitespaces -tab " " -lf " "
 add-highlighter global/ show-matching
 
-eval %sh{kak-lsp --kakoune -s $kak_session}
+set-face global Default default
+set-face global PrimarySelection default,bright-black
+set-face global SecondarySelection default,black
+set-face global SecondaryCursor black,bright-white
+set-face global SecondaryCursorEol SecondaryCursor
+set-face global MenuForeground default,bright-black
+set-face global MenuBackground default
+set-face global Information default
+set-face global MatchingChar +Bbu
+set-face global Whitespace bright-black
+set-face global WrapMarker Whitespace
+set-option global ui_options terminal_assistant=none
+
+# https://github.com/kakoune-lsp/kakoune-lsp/wiki/How-to-install-servers
+evaluate-commands %sh{kak-lsp --kakoune -s $kak_session}
 lsp-enable
 
-face global Default default
-face global PrimarySelection default,bright-black
-face global MenuForeground default,bright-black
-face global MenuBackground default
-face global Information default
-face global MatchingChar +Bbu
-face global Whitespace bright-black
-face global WrapMarker Whitespace
-set global ui_options terminal_assistant=none
+map global goto d <esc>:lsp-definition<ret> -docstring 'LSP definition'
+map global goto r <esc>:lsp-references<ret> -docstring 'LSP references'
+map global goto y <esc>:lsp-type-definition<ret> -docstring 'LSP type definition'
+
+
+map global normal '#' :comment-line<ret> -docstring 'Comment line'
+map global normal Y ':lsp-hover<ret>' -docstring 'LSP hover'
+map global normal <c-m> '<a-i>'
+map global insert <c-t> '<esc>2hdpli' -docstring 'Transpose characters'
+
+map global user c '$wl-copy<ret>'
+map global user m '|markdown -f nopants<ret>'
+map global user L '/../assets/\S+\.\w+<ret>$xargs mpv "${@}"<ret><a-;>bm<a-i>rc'

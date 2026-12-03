@@ -1,13 +1,16 @@
 default_border pixel
 default_floating_border pixel
+hide_edge_borders both
 
 xwayland enable
 
 exec 'dbus-update-activation-environment DISPLAY I3SOCK SWAYSOCK WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway'
+exec '/usr/lib/xdg-desktop-portal -r'
 exec_always 'pkill gammastep; gammastep -O 3750K'
 
 
 set $mod Mod4
+set $launch Mod1
 
 set $left h
 set $down j
@@ -27,7 +30,11 @@ bindsym $mod+Return exec $term
 bindsym $mod+Shift+Return exec $term fish -C $FILES
 bindsym $mod+Shift+Slash exec $term $SEARCH
 
-bindsym $mod+u exec wtype "$(printf 'import sys, unicodedata\nfor i in range(sys.maxunicode):\n\ttry:\n\t\tprint(\"%%s\\t%%s\\t%%s\" %% (hex(i), chr(i), unicodedata.name(chr(i))))\n\texcept ValueError:\n\t\tpass' | python | $menu | cut -f2)"
+bindsym $mod+$launch+f exec 'firefox'
+bindsym $mod+$launch+t exec 'torbrowser-launcher'
+bindsym $mod+$launch+l exec '$HOME/Logseq*.AppImage'
+
+bindsym $mod+u exec wtype "$(printf 'import unicodedata\nfor i in range(0x20, 0x1ff80 + 1):\n\ttry:\n\t\tprint(\"%%s\\t%%s\\t%%s\" %% (hex(i), chr(i), unicodedata.name(chr(i))))\n\texcept:\n\t\tpass' | python | $menu | cut -f2)"
 bindsym $mod+Insert exec "wtype $(wl-paste)"
 bindsym $mod+Shift+Insert exec "wtype $(sed 's/^#.*//' $(eval echo $snippets) | $menu | cut -f2)"
 bindsym $mod+XF86AudioPlay exec "pkill mpvpaper; yt-dlp $($menu < $(eval echo $cassette) | cut -f1) -o - | mpvpaper '*' - & swaymsg reload;"
@@ -40,9 +47,9 @@ bindsym XF86AudioMute exec 'wpctl set-mute @DEFAULT_SINK@ toggle'
 bindsym XF86AudioRaiseVolume exec 'wpctl set-volume @DEFAULT_SINK@ 5%+'
 bindsym XF86AudioLowerVolume exec 'wpctl set-volume @DEFAULT_SINK@ 5%-'
 bindsym XF86AudioNext exec 'pkill mpv'
-bindsym XF86MonBrightnessDown exec 'brightnessctl set 2.5%-'
-bindsym XF86MonBrightnessUp exec 'brightnessctl set +2.5%'
 
+
+tiling_drag enable
 
 bindsym $mod+q kill
 bindsym $mod+Shift+q exit
@@ -98,20 +105,20 @@ bindsym $mod+Shift+Tab layout tabbed
 
 bindsym F11 fullscreen
 
-bindsym $mod+backspace focus mode_toggle
-bindsym $mod+Shift+backspace floating toggle
+bindsym $mod+backspace floating toggle
+bindsym $mod+Shift+backspace focus mode_toggle
 
 bindsym $mod+minus move scratchpad
 bindsym $mod+Shift+minus scratchpad show
 
+set $background "$(find ${XDG_DATA_HOME:-$HOME/.local/share}/backgrounds/ -type f -name '*.jpeg' | shuf -n1)"
+exec_always echo $background
 
-output * background "$(find ${XDG_DATA_HOME:-$HOME/.local/share}/backgrounds/ -type f -name '*.jpeg' | shuf -n1)" fill
-output 'BOE 0x095F Unknown' resolution 2256x1504 position 1080,1080 scale 1.0
+output * background $background fill
+output 'BOE 0x095F Unknown' resolution 2256x1504@60Hz position 592,1440 scale 1.0
 	bindswitch --reload --locked lid:on output 'BOE 0x095F Unknown' disable
 	bindswitch --reload --locked lid:off output 'BOE 0x095F Unknown' enable
-output 'Dell Inc. SE2717H/HX 93JWK98V1C2S' resolution 1920x1080@75Hz position 1600,0 adaptive_sync on
-output 'Dell Inc. DELL E2010H C201R06PAMLU' resolution 1600x900 position 0,180
-output 'Stargate Technology M156F01 Unknown' resolution 1920x1080 position 3520,0
+output 'Microstep MSI MAG401QR EA5H013900798' resolution 3440x1440@144Hz position 0,0
 
 bindsym $mod+Escape exec 'swaylock -fc 000000'
 exec swayidle -w \
@@ -121,10 +128,12 @@ exec swayidle -w \
 
 # at ~/.config/xkb/workman-shift
 input type:keyboard xkb_layout workman-shift,us
-input type:touchpad click_method button_areas
+input type:touchpad tap enabled click_method button_areas middle_emulation enabled
+input type:pointer pointer_accel -0.5
 bindgesture swipe:4:left input type:keyboard xkb_switch_layout prev
 bindgesture swipe:4:right input type:keyboard xkb_switch_layout next
 
+seat * xcursor_theme Adwaita 16
 
 bar {
 	position top

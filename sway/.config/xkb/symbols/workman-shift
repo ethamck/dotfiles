@@ -1,5 +1,6 @@
 # https://wiki.archlinux.org/title/X_keyboard_extension
 # https://www.x.org/releases/X11R6.7.0/doc/XKB-Enhancing4.html
+# /usr/share/X11/xkb/symbols/
 
 partial alphanumeric_keys
 xkb_symbols "basic" {
@@ -9,10 +10,16 @@ xkb_symbols "basic" {
 	key <AC11> {[apostrophe, quotedbl, dead_acute, dead_diaeresis]};
 	key <AE06> {[6, asciicircum, onequarter, dead_circumflex]};
 	key <BKSP> {[grave, asciitilde, dead_grave, dead_tilde]};
-	key <RALT> {[Escape]};
-	key <LCTL> {[ISO_Level3_Shift], type[group1]="ONE_LEVEL"};
+
+	# ISO tweak
+	key <LSGT> {[Shift_L, Shift_Lock]};
 
 	key <ESC> {[Hyper_L]};
 	key <TLDE> {[Tab, Tab]};
 	key <TAB> {[Control_L]};
+	#key <CAPS>
+	key <LCTL> {[ISO_Level3_Shift], type[group1]="ONE_LEVEL"};
+	key <LALT> {[Return, Return, Return, Return]};
+	key <RALT> {[Escape]};
+	key <RTRN> {[Alt_L]};
 };
